@@ -1,0 +1,319 @@
+:root {
+  --cb-red: #dc354b;
+  --cb-red-hover: #c0283d;
+  --cb-navy: #141720;
+  --cb-subnav: #0f121a;
+  --cb-bg: #0b0d12;
+  --cb-card: #141822;
+  --cb-ink: #edf0f7;
+  --cb-muted: #949db2;
+  --cb-border: rgba(255, 255, 255, 0.09);
+}
+
+* { box-sizing: border-box; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  background-color: var(--cb-bg);
+  color: var(--cb-ink);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  overflow-x: hidden;
+}
+main { flex: 1 0 auto; }
+
+/* Header & Navigation (Normal customer links only; Staff Login hidden in footer) */
+.navbar-cinebook {
+  background-color: var(--cb-navy);
+  border-bottom: 1px solid var(--cb-border);
+}
+.brand-mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2px 7px;
+  border-radius: 5px;
+  background: var(--cb-red);
+  color: #fff;
+  font-weight: 800;
+  font-size: 0.78rem;
+  margin-left: 5px;
+}
+
+/* Dark theme cards & forms */
+.card, .kpi-card {
+  background-color: var(--cb-card) !important;
+  color: var(--cb-ink) !important;
+  border: 1px solid var(--cb-border) !important;
+}
+.bg-white, .bg-light {
+  background-color: #0e1118 !important;
+  color: var(--cb-ink) !important;
+}
+.text-dark { color: var(--cb-ink) !important; }
+.text-muted { color: var(--cb-muted) !important; }
+.form-control, .form-select {
+  background-color: #0e1118 !important;
+  color: var(--cb-ink) !important;
+  border-color: rgba(255, 255, 255, 0.14) !important;
+}
+.form-control::placeholder { color: #6b7280 !important; }
+.table {
+  --bs-table-bg: transparent;
+  --bs-table-color: #e2e8f0;
+  --bs-table-border-color: rgba(255, 255, 255, 0.08);
+}
+
+/* GPU-only smooth entrance animations (lag-free) */
+.page-enter {
+  animation: pageIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+  will-change: transform, opacity;
+}
+@keyframes pageIn {
+  from { opacity: 0; transform: translate3d(0, 12px, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+
+/* Animated Front Hero Banner */
+.hero-banner {
+  position: relative;
+  border-radius: 14px;
+  overflow: hidden;
+  padding: 2rem 1.75rem;
+  background: linear-gradient(115deg, #11141c 15%, #2b0f18 60%, #141822 100%);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  color: #fff;
+}
+.hero-shine {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 35%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.06), transparent);
+  transform: translate3d(-120%, 0, 0);
+  animation: heroSweep 5.5s ease-in-out infinite;
+  pointer-events: none;
+}
+@keyframes heroSweep {
+  0% { transform: translate3d(-120%, 0, 0); }
+  55%, 100% { transform: translate3d(380%, 0, 0); }
+}
+.live-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #fda4af;
+  background: rgba(220, 53, 75, 0.16);
+  border: 1px solid rgba(220, 53, 75, 0.35);
+  border-radius: 999px;
+  padding: 3px 10px;
+}
+.live-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #fb7185;
+  animation: dotPulse 1.4s infinite;
+}
+@keyframes dotPulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
+
+/* Movie Cards */
+.movie-card {
+  border: 1px solid var(--cb-border);
+  border-radius: 12px;
+  overflow: hidden;
+  background: var(--cb-card);
+  color: var(--cb-ink);
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s ease, box-shadow 0.2s ease;
+  animation: pageIn 0.3s ease both;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+.movie-card:hover {
+  transform: translate3d(0, -5px, 0);
+  border-color: rgba(220, 53, 75, 0.65);
+  box-shadow: 0 12px 26px rgba(0, 0, 0, 0.5);
+}
+.movie-poster-wrap {
+  position: relative;
+  aspect-ratio: 2 / 3;
+  background: #0f172a;
+  overflow: hidden;
+}
+.movie-poster-wrap img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.3s ease;
+}
+.movie-card:hover .movie-poster-wrap img { transform: scale(1.04); }
+.rating-pill {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: rgba(15, 17, 24, 0.9);
+  color: #fff;
+  font-size: 0.76rem;
+  font-weight: 600;
+  padding: 5px 10px;
+}
+.cert-pill {
+  position: absolute;
+  top: 9px;
+  right: 9px;
+  background: rgba(220, 53, 75, 0.92);
+  color: #fff;
+  font-size: 0.68rem;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 5px;
+}
+
+.btn-cinebook {
+  background-color: var(--cb-red);
+  border-color: var(--cb-red);
+  color: #fff;
+  font-weight: 600;
+  transition: background-color 0.15s ease, transform 0.15s ease;
+}
+.btn-cinebook:hover {
+  background-color: var(--cb-red-hover);
+  border-color: var(--cb-red-hover);
+  color: #fff;
+  transform: translate3d(0, -1px, 0);
+}
+
+/* Theater Curtain Entrance Animation Overlay */
+#theater-entry {
+  position: fixed;
+  inset: 0;
+  z-index: 9000;
+  pointer-events: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  visibility: hidden;
+}
+#theater-entry.playing { opacity: 1; visibility: visible; }
+.curtain-panel {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 51%;
+  background: linear-gradient(90deg, #1b060b, #4a0d1a 45%, #2a070f 80%, #120307);
+  transition: transform 0.5s cubic-bezier(0.77, 0, 0.18, 1);
+  will-change: transform;
+}
+.curtain-left { left: 0; }
+.curtain-right { right: 0; }
+#theater-entry.open .curtain-left { transform: translate3d(-102%, 0, 0); }
+#theater-entry.open .curtain-right { transform: translate3d(102%, 0, 0); }
+.entry-label { position: relative; z-index: 2; text-align: center; color: #fff; transition: opacity 0.25s ease; }
+#theater-entry.open .entry-label { opacity: 0; }
+
+/* Auditorium Seat Map (Task 5) */
+.screen-bar {
+  max-width: 520px;
+  height: 32px;
+  margin: 0 auto 1.6rem auto;
+  border-top: 5px solid #e2e8f0;
+  border-radius: 50% 50% 0 0 / 18px 18px 0 0;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  color: #94a3b8;
+  box-shadow: 0 -10px 26px rgba(226, 232, 240, 0.2);
+}
+.seat-map-scroll { overflow-x: auto; padding-bottom: 1rem; }
+.seat-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-bottom: 10px;
+  min-width: 480px;
+}
+.seat-row-label { width: 22px; font-weight: 700; color: #64748b; text-align: center; font-size: 0.75rem; }
+.seat-btn {
+  position: relative;
+  width: 34px;
+  height: 32px;
+  border-radius: 7px 7px 4px 4px;
+  border: 1.5px solid #1ea83c;
+  background: transparent;
+  color: #6ee7b7;
+  font-size: 0.72rem;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: transform 0.15s ease, background-color 0.15s ease;
+}
+.seat-btn.available:hover { transform: translate3d(0, -2px, 0) scale(1.1); }
+.seat-btn.selected {
+  background: #1ea83c;
+  border-color: #1ea83c;
+  color: #fff;
+  animation: seatBounce 0.24s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+@keyframes seatBounce { 0% { transform: scale(0.82); } 60% { transform: scale(1.2); } 100% { transform: scale(1); } }
+.seat-btn.reserved { background: #3f3620; border-color: #d97706; color: #fbbf24; cursor: not-allowed; }
+.seat-btn.booked { background: #2d3242; border-color: #3f465c; color: #64748b; cursor: not-allowed; }
+.seat-ripple {
+  position: absolute;
+  inset: -3px;
+  border-radius: inherit;
+  border: 2px solid #4ade80;
+  pointer-events: none;
+  animation: ringOut 0.38s ease-out forwards;
+}
+@keyframes ringOut { from { transform: scale(0.9); opacity: 1; } to { transform: scale(1.7); opacity: 0; } }
+
+.legend-dot { display: inline-block; width: 13px; height: 13px; border-radius: 4px; vertical-align: middle; margin-right: 5px; }
+.kpi-card { border-radius: 12px; padding: 1.25rem; height: 100%; }
+
+/* Payment Tabs */
+.pay-method-btn {
+  width: 100%;
+  text-align: left;
+  border: 1px solid var(--cb-border);
+  background: #0e1118;
+  color: var(--cb-ink);
+  border-radius: 8px;
+  padding: 10px 12px;
+  font-size: 0.88rem;
+  font-weight: 600;
+  margin-bottom: 8px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.pay-method-btn.active { border-color: var(--cb-red); background: rgba(220, 53, 75, 0.16); color: #fda4af; }
+
+.footer-cinebook {
+  background: var(--cb-subnav);
+  border-top: 1px solid var(--cb-border);
+  color: #8c95aa;
+  font-size: 0.84rem;
+}
+.staff-lock-link { color: #6c7385; text-decoration: none; }
+.staff-lock-link:hover { color: #edf0f7; }
+
+@media (max-width: 576px) {
+  .hero-banner { padding: 1.25rem; }
+  .seat-btn { width: 29px; height: 28px; font-size: 0.68rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}
