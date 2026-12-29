@@ -10,8 +10,7 @@ if os.getenv("VERCEL") and not os.getenv("DATABASE_URL"):
         from django.db import connection
         tables = connection.introspection.table_names()
         if "movies_movie" not in tables:
-            call_command("makemigrations", "movies", "bookings", interactive=False)
-            call_command("migrate", interactive=False)
+            call_command("migrate", "--run-syncdb", interactive=False)
             call_command("seed_demo_data")
     except Exception as exc:
         print("Vercel cold-start bootstrap warning:", exc)
