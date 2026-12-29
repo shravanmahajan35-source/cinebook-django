@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Select Seats — {{ show.movie.title }}{% endblock %}
+
+{% block content %}
+  <div id="theater-entry">
+    <div class="curtain-panel curtain-left"></div>
+    <div class="curtain-panel curtain-right"></div>
+    <div class="entry-label">
+      <div class="small text-uppercase fw-bold" style="letter-spacing:.2em;color:#fda4af;">Now Entering</div>
+      <div class="h3 fw-bold mb-1">{{ show.screen.name }} — {{ show.screen.screen_format }}</div>
+      <div class="small opacity-75">{{ show.movie.title }}</div>
+    </div>
+  </div>
+  <div id="seat-app"
+       data-availability-url="{% url 'bookings:seat_availability_api' show.id %}"
+       data-remaining-seconds="{{ remaining_seconds }}">
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-2 mb-3">
+      <div>
+        <h4 class="fw-bold mb-1">{{ show.movie.title }} <span class="badge bg-secondary ms-1">{{ show.screen.screen_format }}</span></h4>
+        <div class="text-muted small">
+          {{ show.screen.theater.name }}, {{ show.screen.theater.city.name }} • {{ show.screen.name }} • {{ show.show_date|date:"D, d M Y" }} at {{ show.start_time|time:"h:i A" }}
+        </div>
+      </div>
+      <span id="hold-timer" class="badge bg-secondary fs-6">No active lock</span>
+    </div>
+
+    <div class="card border-0 shadow-sm rounded-4 p-3 p-md-4 mb-4">
+      <!-- Legend -->
+      <div class="d-flex flex-wrap justify-content-center gap-3 mb-4 small fw-semibold">
+        <span><span class="legend-dot" style="border:2px solid #10b981; background:#fff;"></span>Available</span>
+        <span><span class="legend-dot" style="background:#e11d48;"></span>Your Selection</span>
+        <span><span class="legend-dot" style="background:#fef3c7; border:2px solid #f59e0b;"></span>Reserved (2m Hold)</span>
+        <span><span class="legend-dot" style="background:#e2e8f0; border:2px solid #94a3b8;"></span>Booked</span>
+      </div>
+
+      <div class="screen-bar">ALL EYES THIS WAY — SCREEN</div>
+
+      <div class="seat-map-scroll">
+        {% for row_label, seat_list in rows.items %}
+          <div class="seat-row">
+            <span class="seat-row-label">{{ row_label }}</span>
+            {% for seat in seat_list %}
+              <button type="button"
+                      class="seat-btn {{ seat.state }}"
+                      data-seat-id="{{ seat.id }}"
+                      data-seat-label="{{ seat.label }}"
+                      data-seat-price="{{ seat.price }}"
+                      title="{{ seat.label }} ({{ seat.category|title }}) — ₹{{ seat.price }}"
+                      {% if seat.state == 'booked' or seat.state == 'reserved' %}disabled{% endif %}>
+                {{ seat.number }}
+              </button>
+            {% endfor %}
+          </div>
+        {% endfor %}
+      </div>
+
+      <div class="text-center small text-muted mt-2">
+        Rows A–B: Standard (1.0×) • Rows C–E: Premium (1.25×) • Row F: Recliner (1.6×) • Live availability updates every 5s
+      </div>
+    </div>
+
+    <!-- Bottom Sticky Summary Form -->
+    <form method="post" action="{% url 'bookings:reserve_seats' show.id %}" class="card border-0 shadow rounded-4 p-3">
+      {% csrf_token %}
+      <input type="hidden" name="seat_ids_csv" id="seat-ids-csv" value="">
+      <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
+        <div>
+          <div class="small text-muted">Selected Seats</div>
+          <div class="fw-bold" id="selected-summary">None selected</div>
+        </div>
+        <div>
+          <div class="small text-muted">Ticket Subtotal (+ 5% convenience fee)</div>
+          <div class="h5 fw-bold text-danger mb-0" id="selected-total">₹0.00</div>
+        </div>
+        <button type="submit" id="reserve-btn" class="btn btn-cinebook btn-lg px-4" disabled>
+          Hold Seats &amp; Proceed <i class="bi bi-arrow-right ms-1"></i>
+        </button>
+      </div>
+    </form>
+  </div>
+{% endblock %}
+
+{% block extra_js %}
+  <script src="{% static 'js/seats.js' %}"></script>
+{% endblock %}

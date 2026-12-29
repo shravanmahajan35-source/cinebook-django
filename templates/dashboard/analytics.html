@@ -1,0 +1,144 @@
+{% extends "base.html" %}
+{% block title %}Admin Analytics Dashboard — CineBook{% endblock %}
+
+{% block content %}
+  <div class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-center gap-3 mb-4">
+    <div>
+      <h2 class="fw-bold mb-1"><i class="bi bi-bar-chart-line-fill text-danger me-2"></i>Admin Analytics Dashboard</h2>
+      <p class="text-muted small mb-0">Real-time SQL-aggregated business insights powered by indexed Django ORM queries</p>
+    </div>
+    <form method="get" class="d-flex flex-wrap gap-2 align-items-end">
+      <div>
+        <label class="form-label small mb-1 fw-semibold">From</label>
+        <input type="date" name="start_date" value="{{ start_date }}" class="form-control form-control-sm">
+      </div>
+      <div>
+        <label class="form-label small mb-1 fw-semibold">To</label>
+        <input type="date" name="end_date" value="{{ end_date }}" class="form-control form-control-sm">
+      </div>
+      <button type="submit" class="btn btn-sm btn-cinebook">Apply Range</button>
+      <button type="submit" name="export" value="csv" class="btn btn-sm btn-outline-dark">
+        <i class="bi bi-filetype-csv me-1"></i>Export CSV
+      </button>
+    </form>
+  </div>
+
+  <!-- Revenue KPIs (Daily / Weekly / Monthly / Yearly) -->
+  <div class="row g-3 mb-4">
+    <div class="col-6 col-lg-3"><div class="kpi-card"><div class="small text-muted fw-semibold">DAILY REVENUE</div><div class="h4 fw-bold text-success mt-1 mb-0">₹{{ revenue_daily|floatformat:2 }}</div></div></div>
+    <div class="col-6 col-lg-3"><div class="kpi-card"><div class="small text-muted fw-semibold">WEEKLY REVENUE</div><div class="h4 fw-bold text-primary mt-1 mb-0">₹{{ revenue_weekly|floatformat:2 }}</div></div></div>
+    <div class="col-6 col-lg-3"><div class="kpi-card"><div class="small text-muted fw-semibold">MONTHLY REVENUE</div><div class="h4 fw-bold text-dark mt-1 mb-0">₹{{ revenue_monthly|floatformat:2 }}</div></div></div>
+    <div class="col-6 col-lg-3"><div class="kpi-card"><div class="small text-muted fw-semibold">YEARLY REVENUE</div><div class="h4 fw-bold text-danger mt-1 mb-0">₹{{ revenue_yearly|floatformat:2 }}</div></div></div>
+  </div>
+
+  <!-- Range Metrics & Cancellation/Refund Stats -->
+  <div class="row g-3 mb-4">
+    <div class="col-6 col-md-3"><div class="kpi-card"><div class="small text-muted">Bookings (Range)</div><div class="h5 fw-bold mb-0">{{ range_bookings }}</div></div></div>
+    <div class="col-6 col-md-3"><div class="kpi-card"><div class="small text-muted">Seats Sold (Range)</div><div class="h5 fw-bold mb-0">{{ range_seats }}</div></div></div>
+    <div class="col-6 col-md-3"><div class="kpi-card"><div class="small text-muted">Cancellation Rate</div><div class="h5 fw-bold text-warning mb-0">{{ cancellation_rate }}% <small class="text-muted fs-6">({{ cancelled_count }}C / {{ refunded_count }}R)</small></div></div></div>
+    <div class="col-6 col-md-3"><div class="kpi-card"><div class="small text-muted">Registered Users</div><div class="h5 fw-bold mb-0">{{ total_users }}</div></div></div>
+  </div>
+
+  <!-- Charts -->
+  <div class="row g-4 mb-4">
+    <div class="col-lg-7">
+      <div class="kpi-card">
+        <h6 class="fw-bold mb-3">Booking &amp; Revenue Trend ({{ start_date }} → {{ end_date }})</h6>
+        <canvas id="trendChart" height="120"></canvas>
+      </div>
+    </div>
+    <div class="col-lg-5">
+      <div class="kpi-card">
+        <h6 class="fw-bold mb-3">Peak Booking Hours (00:00 – 23:00)</h6>
+        <canvas id="hourChart" height="165"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <!-- Top Movies & Theater Occupancy Tables -->
+  <div class="row g-4 mb-4">
+    <div class="col-lg-6">
+      <div class="kpi-card">
+        <h6 class="fw-bold mb-3">Most Booked Movies</h6>
+        <div class="table-responsive">
+          <table class="table table-sm align-middle mb-0">
+            <thead class="table-light"><tr><th>Movie</th><th class="text-end">Bookings</th><th class="text-end">Seats</th><th class="text-end">Revenue</th></tr></thead>
+            <tbody>
+              {% for m in top_movies %}
+                <tr>
+                  <td class="fw-semibold">{{ m.show__movie__title }}</td>
+                  <td class="text-end">{{ m.bookings }}</td>
+                  <td class="text-end">{{ m.seats_sold }}</td>
+                  <td class="text-end text-success fw-semibold">₹{{ m.revenue|floatformat:0 }}</td>
+                </tr>
+              {% empty %}
+                <tr><td colspan="4" class="text-center text-muted py-3">No bookings in this date range.</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+    <div class="col-lg-6">
+      <div class="kpi-card">
+        <h6 class="fw-bold mb-3">Top Theaters &amp; Occupancy %</h6>
+        <div class="table-responsive">
+          <table class="table table-sm align-middle mb-0">
+            <thead class="table-light"><tr><th>Theater</th><th class="text-end">Seats</th><th class="text-end">Occupancy</th><th class="text-end">Revenue</th></tr></thead>
+            <tbody>
+              {% for t in theater_stats %}
+                <tr>
+                  <td><div class="fw-semibold">{{ t.show__screen__theater__name }}</div><small class="text-muted">{{ t.show__screen__theater__city__name }}</small></td>
+                  <td class="text-end">{{ t.seats_sold }}</td>
+                  <td class="text-end"><span class="badge bg-info-subtle text-dark">{{ t.occupancy_pct }}%</span></td>
+                  <td class="text-end text-success fw-semibold">₹{{ t.revenue|floatformat:0 }}</td>
+                </tr>
+              {% empty %}
+                <tr><td colspan="4" class="text-center text-muted py-3">No theater data in this range.</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- User Growth -->
+  <div class="kpi-card">
+    <h6 class="fw-bold mb-3">User Growth Report</h6>
+    <canvas id="userChart" height="75"></canvas>
+  </div>
+{% endblock %}
+
+{% block extra_js %}
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  <script>
+    new Chart(document.getElementById("trendChart"), {
+      type: "line",
+      data: {
+        labels: {{ trend_labels_json|safe }},
+        datasets: [
+          { label: "Revenue (₹)", data: {{ trend_revenue_json|safe }}, borderColor: "#e11d48", backgroundColor: "rgba(225,29,72,0.1)", fill: true, tension: 0.3 },
+          { label: "Bookings", data: {{ trend_bookings_json|safe }}, borderColor: "#0ea5e9", tension: 0.3, yAxisID: "y1" }
+        ]
+      },
+      options: { responsive: true, scales: { y1: { position: "right", grid: { drawOnChartArea: false } } } }
+    });
+    new Chart(document.getElementById("hourChart"), {
+      type: "bar",
+      data: {
+        labels: {{ hour_labels_json|safe }},
+        datasets: [{ label: "Bookings", data: {{ hour_counts_json|safe }}, backgroundColor: "#0f172a", borderRadius: 4 }]
+      },
+      options: { responsive: true, plugins: { legend: { display: false } } }
+    });
+    new Chart(document.getElementById("userChart"), {
+      type: "bar",
+      data: {
+        labels: {{ user_labels_json|safe }},
+        datasets: [{ label: "New Users", data: {{ user_counts_json|safe }}, backgroundColor: "#10b981", borderRadius: 4 }]
+      },
+      options: { responsive: true }
+    });
+  </script>
+{% endblock %}

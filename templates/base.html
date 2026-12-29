@@ -1,0 +1,86 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}CineBook — Movie Tickets, Showtimes &amp; Cinemas{% endblock %}</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <link href="{% static 'css/style.css' %}" rel="stylesheet">
+  {% block extra_css %}{% endblock %}
+</head>
+<body>
+  <nav class="navbar navbar-expand-lg navbar-dark navbar-cinebook sticky-top py-2">
+    <div class="container">
+      <a class="navbar-brand d-flex align-items-center fw-bold" href="{% url 'movies:movie_list' %}">
+        <span>Cine</span><span class="brand-mark">Book</span>
+      </a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="mainNav">
+        <form class="d-flex mx-lg-auto my-2 my-lg-0" style="max-width:420px; width:100%;" method="get" action="{% url 'movies:movie_list' %}">
+          <input class="form-control form-control-sm me-2" type="search" name="q" placeholder="Search movies, cast, genres..." value="{{ request.GET.q|default:'' }}">
+          <button class="btn btn-sm btn-cinebook px-3" type="submit"><i class="bi bi-search"></i></button>
+        </form>
+        <ul class="navbar-nav ms-lg-3 align-items-lg-center gap-lg-2">
+          <li class="nav-item">
+            <a class="nav-link" href="{% url 'movies:movie_list' %}"><i class="bi bi-film me-1"></i>Movies</a>
+          </li>
+          {% if user.is_authenticated %}
+            <li class="nav-item">
+              <a class="nav-link" href="{% url 'bookings:booking_history' %}"><i class="bi bi-ticket-perforated me-1"></i>My Bookings</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" href="{% url 'accounts:profile' %}"><i class="bi bi-person-circle me-1"></i>{{ user.username }}</a>
+            </li>
+            {% if user.is_staff or user.is_superuser %}
+              <li class="nav-item">
+                <a class="nav-link text-warning fw-semibold" href="{% url 'dashboard:analytics' %}"><i class="bi bi-bar-chart-line me-1"></i>Console</a>
+              </li>
+            {% endif %}
+            <li class="nav-item">
+              <a class="btn btn-sm btn-outline-light ms-lg-1" href="{% url 'accounts:logout' %}">Logout</a>
+            </li>
+          {% else %}
+            <li class="nav-item">
+              <a class="btn btn-sm btn-outline-light" href="{% url 'accounts:login' %}">Sign In</a>
+            </li>
+            <li class="nav-item">
+              <a class="btn btn-sm btn-cinebook" href="{% url 'accounts:register' %}">Register</a>
+            </li>
+          {% endif %}
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <main class="container py-4 page-enter">
+    {% if messages %}
+      <div class="mb-3">
+        {% for message in messages %}
+          <div class="alert alert-{{ message.tags|default:'info' }} alert-dismissible fade show shadow-sm" role="alert">
+            {{ message }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+          </div>
+        {% endfor %}
+      </div>
+    {% endif %}
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="footer-cinebook py-3 mt-5">
+    <div class="container d-flex flex-column flex-md-row justify-content-between align-items-center gap-2">
+      <div>© 2026 CineBook Pvt. Ltd. • Mumbai • Pune • Bengaluru • Delhi</div>
+      <!-- Admin/Staff link stays tucked away in footer; Django auth enforces admin-only access -->
+      <div>
+        <a href="{% url 'dashboard:analytics' %}" class="staff-lock-link"><i class="bi bi-shield-lock me-1"></i>Staff Login</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  {% block extra_js %}{% endblock %}
+</body>
+</html>
