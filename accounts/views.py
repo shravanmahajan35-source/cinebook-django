@@ -33,6 +33,8 @@ def login_view(request):
             login(request, user)
             messages.success(request, f"Signed in as {user.username}.")
             next_url = request.GET.get("next")
+            if next_url and "/reserve/" in next_url:
+                next_url = next_url.replace("/reserve/", "/seats/")
             return redirect(next_url or "movies:movie_list")
     else:
         form = AuthenticationForm()
